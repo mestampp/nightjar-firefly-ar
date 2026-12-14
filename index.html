@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>นกตบยุงเล็ก และ หิ่งห้อย</title>
+<meta name="claude:search" content="หน้าเว็บมือถือสำหรับวางบล็อกสะท้อนภาพบนกรอบสีดำ แล้วเลือกดูนกตบยุงเล็กหรือหิ่งห้อยเป็นวิดีโอหมุนรอบตัวพร้อมคำบรรยาย. Phone hologram (Pepper's ghost, AR-style) viewer: upside-down animals on a black area, white page with blurred green and yellow artwork and two glass buttons.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preload" href="assets/Anuphan.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face{font-family:Anuphan;src:url(assets/Anuphan.ttf);font-weight:100 700}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:#000;font-family:Anuphan,sans-serif;-webkit-text-size-adjust:100%}
+/* --box: 6.5 cm of real glass, set by box.js. One Figma pixel is --u for text and buttons, --b for the hologram, --a for the artwork */
+.stage{
+/* height left once the browser's own bars are showing */
+--vh:100vh;
+--box:calc(392*100vw/402);
+--w:calc(100vw/402);--free:calc(var(--vh) - var(--box));--top:var(--box);
+--black-w:100%;--black-h:var(--box);--holo-x:50%;--holo-clip:0px;--info-x:50%;--info-h:calc(100% - var(--top));
+--max:min(var(--w),1.4px);
+--u:clamp(min(.92*var(--w),.82px),var(--free)/280,var(--max));
+--b:min(var(--box)/387,100vw/402);
+--a:max(var(--u),min(100vw/402,var(--vh)/874));
+/* short screens: the bottom margin gives way first, then the button height, then the text size */
+--btn:clamp(54*var(--u),var(--free) - 225.5*var(--u),100*var(--u));
+--gap:clamp(16*var(--u),var(--free) - 315*var(--u),48*var(--u));
+position:relative;overflow:hidden;height:max(var(--vh),var(--box),var(--top) + 280*var(--u));background:#fff}
+@supports (height:100svh){.stage{--vh:100svh}}
+/* Tablets and desktops: the frame becomes a 6.5 cm square */
+@media (min-width:600px){.stage{--black-w:var(--box);--holo-clip:calc(7.5*var(--b))}}
+/* Phone on its side: frame on the left, everything else beside it */
+@media (orientation:landscape) and (max-height:500px){.stage{--w:calc((100vw - var(--box))/402);--free:var(--vh);--top:0px;--black-w:var(--box);--black-h:100%;--holo-x:calc(var(--box)/2);--holo-clip:calc(7.5*var(--b));--info-x:calc(50% + var(--box)/2);--info-h:max(var(--vh),280*var(--u))}}
+.stage *{position:absolute}
+.stage br{position:static}
+.info{left:calc(var(--info-x) - 201*var(--u));top:var(--top);width:calc(402*var(--u));height:var(--info-h)}
+/* Pinned to the visible bottom edge, so browser bars can never push the buttons off screen */
+.stage .pin{position:fixed;top:auto;bottom:0;height:0;z-index:1}
+.holo{left:calc(var(--holo-x) - 201*var(--b));top:calc(var(--black-h)/2 - 193.5*var(--b));width:calc(402*var(--b));height:calc(387*var(--b))}
+
+.crop{overflow:hidden}
+.leaf{left:calc(-43.768*var(--a));bottom:calc(-11.975*var(--a));width:calc(351.5186*var(--a));height:calc(349.4386*var(--a));transform:rotate(15deg)}
+.leaf img{left:-20.9%;top:-22.61%;width:143.78%;height:147.24%}
+.glow{right:calc(-260.145*var(--a));bottom:calc(-238.033*var(--a));width:calc(692*var(--a));height:calc(522*var(--a));transform:rotate(-30deg)}
+.glow img{width:100%;height:100%}
+.black{left:calc(var(--holo-x) - var(--black-w)/2);top:0;width:var(--black-w);height:var(--black-h);background:#000}
+.setup .black{z-index:1;cursor:ns-resize;touch-action:none}
+
+.screen{inset:0;opacity:0;visibility:hidden;transition:opacity .3s ease-out,visibility .3s}
+[data-screen=logo] .s-logo,[data-screen=text] .s-text,[data-screen=bird] .s-bird,[data-screen=firefly] .s-firefly{opacity:1;visibility:visible}
+
+/* Everything on the black area is upside down on purpose: the block reflects it upright */
+.flip{transform:scaleY(-1)}
+.logo{left:calc(97*var(--b));top:calc(83*var(--b));width:calc(220*var(--b));height:calc(226*var(--b))}
+[data-screen=logo] .logo{animation:bob 5s infinite,fade 5s infinite}
+.logo .crop{inset:0}
+.logo img{left:calc(-45*var(--b));top:calc(-43*var(--b));width:calc(313*var(--b));height:calc(316*var(--b))}
+@keyframes bob{0%,100%{transform:translateY(0);animation-timing-function:ease-in-out}50.014%{transform:translateY(calc(12*var(--b)));animation-timing-function:ease-in-out}}
+@keyframes fade{0%{opacity:0;animation-timing-function:ease-in-out}20.003%,79.998%{opacity:1;animation-timing-function:ease-in-out}100%{opacity:0}}
+.holo-text{left:calc(67*var(--b));top:calc(119*var(--b));width:calc(269*var(--b));height:calc(150*var(--b));font-weight:700;font-size:calc(48*var(--b));color:#fff;white-space:nowrap;filter:blur(calc(2*var(--b)))}
+/* Figma's white soft-light fill is 2a-a², browsers' is not: invert, square with black soft-light, invert back */
+/* Scaled edges of an inverted layer leave a grey hairline the block would reflect; .holo::after paints over them */
+.video{inset:2px calc(var(--holo-clip) + 2px);overflow:hidden;background:#fff;filter:invert(1)}
+.video::after{content:"";position:absolute;inset:0;background:#000;mix-blend-mode:soft-light}
+.holo::after{content:"";position:absolute;inset:0 var(--holo-clip);border:4px solid #000}
+.video video{object-fit:fill;filter:invert(1)}
+.s-bird video{left:calc(-2px - var(--holo-clip));top:-2px;width:calc(419*var(--b));height:calc(420.11*var(--b))}
+.s-firefly video{left:calc(17*var(--b) - 2px - var(--holo-clip));top:calc(46*var(--b) - 2px);width:calc(367*var(--b));height:calc(367.49*var(--b))}
+
+.cap{--room:calc(var(--free) - var(--btn) - var(--gap));--size:clamp(10px,var(--room)/2.8,24*var(--u));--pad:calc((var(--room) - 2.6*var(--size))/2);
+left:calc(38*var(--u));width:calc(327*var(--u));font-size:var(--size);text-align:center;white-space:nowrap}
+.cap.top{top:min(17.5*var(--u),var(--pad))}
+.cap.low{bottom:calc(var(--gap) + var(--btn) + min(8.5*var(--u),var(--pad)))}
+h1{top:calc(28.5*var(--u));font-weight:700;font-size:calc(24*var(--u));white-space:nowrap}
+.s-bird h1{left:calc(137*var(--u))}
+.s-firefly h1{left:calc(164*var(--u))}
+.desc{top:calc(73.5*var(--u));width:calc(367*var(--u));font-weight:300;font-size:calc(16*var(--u));text-align:center;white-space:nowrap}
+.s-bird .desc{left:calc(15*var(--u))}
+.s-firefly .desc{left:calc(17*var(--u))}
+
+button{bottom:var(--gap);width:calc(164*var(--u));height:var(--btn);border:0;border-radius:calc(29*var(--u));cursor:pointer;-webkit-tap-highlight-color:transparent;
+font:700 calc(24*var(--u))/normal Anuphan,sans-serif;color:#004b28;background:rgba(1,131,71,.1);-webkit-backdrop-filter:blur(calc(11*var(--u)));backdrop-filter:blur(calc(11*var(--u)));box-shadow:inset 0 0 0 calc(.8*var(--u)) rgba(255,255,255,.5)}
+button:focus-visible{outline:2px solid #004b28;outline-offset:2px}
+button span{white-space:nowrap}
+.b-bird{left:calc(19*var(--u))}
+.b-bird span{left:calc(19*var(--u));top:calc(var(--btn)/2 - 15.5*var(--u))}
+.b-firefly{left:calc(214*var(--u))}
+.b-firefly span{left:calc(46*var(--u));top:calc(var(--btn)*.56 - 15.5*var(--u))}
+@media (prefers-reduced-motion:reduce){[data-screen=logo] .logo{animation:none}.screen{transition:none}}
+</style>
+</head>
+<body>
+<main class="stage" data-screen="logo">
+  <div class="crop leaf"><img src="assets/bg-leaf.png" alt=""></div>
+  <div class="crop glow"><img src="assets/bg-glow.png" alt=""></div>
+  <div class="black"></div>
+
+  <section class="screen s-logo">
+    <div class="holo"><div class="logo"><div class="crop flip"><img src="assets/logo.png" alt=""></div></div></div>
+    <div class="info">
+    <p class="cap top">โปรดวางบล็อกให้ตรงกรอบสีดำ</p>
+    </div>
+    <div class="info pin">
+    <p class="cap low">เลือกสิ่งมีชีวิตที่ต้องการ</p>
+    </div>
+  </section>
+
+  <section class="screen s-text">
+    <div class="holo"><p class="holo-text flip">ป่ามีแมลง<br>เขาจึงกลับมา</p></div>
+  </section>
+
+  <section class="screen s-bird">
+    <div class="holo"><div class="video"><video class="flip" src="assets/bird.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video></div></div>
+    <div class="info">
+    <h1>นกตบยุงเล็ก</h1>
+    <p class="desc">นกตบยุงเล็กกินแมลงกลางคืนเป็นอาหารการที่พวกเขา<br>กลับมาหากินที่นี่ จึงบอกว่าป่ามีแมลงและพืชพรรณมากพอ<br>ห่วงโซ่อาหารกลับมาครบอีกครั้งที่จุฬาฯ สระบุรี<br>กลางวันพวกเขานอนนิ่งพรางตัวเหมือนใบไม้แห้ง<br>พอพลบค่ำจึงโฉบจับแมลงกลางอากาศ<br>ท่วงท่าราวกับกำลังตบยุง จึงเป็นที่มาของชื่อ</p>
+    </div>
+  </section>
+
+  <section class="screen s-firefly">
+    <div class="holo"><div class="video"><video class="flip" src="assets/firefly.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video></div></div>
+    <div class="info">
+    <h1>หิ่งห้อย</h1>
+    <p class="desc">หิ่งห้อยอยู่ได้เฉพาะในธรรมชาติที่สมบูรณ์<br>และปราศจากมลพิษการมีอยู่ของพวกเขาจึงบอกว่าป่าแห่งนี้<br>กลับมามีชีวิตอีกครั้งที่จุฬาฯ สระบุรี ช่วงปลายร้อนต้นฝน<br>เมื่อพลบค่ำมาเยือน แสงสีเขียวอมเหลืองจะกะพริบไปทั่วป่า<br>จนที่นี่ได้ชื่อว่าเป็น<br>“Unseen”แหล่งดูหิ่งห้อยบกใกล้กรุงเทพฯ</p>
+    </div>
+  </section>
+
+  <div class="info pin">
+  <button class="b-bird" data-to="bird"><span>นกตบยุงเล็ก</span></button>
+  <button class="b-firefly" data-to="firefly"><span>หิ่งห้อย</span></button>
+  </div>
+</main>
+<script src="box.js"></script>
+<script>
+const stage = document.querySelector('.stage');
+const setBox = px => stage.style.setProperty('--box', px + 'px');
+let saved;
+try { saved = +localStorage.getItem('box-px'); } catch {}
+setBox(saved || boxPx({ ua: navigator.userAgent, width: screen.width, height: screen.height, dpr: devicePixelRatio, touch: navigator.maxTouchPoints }));
+// Open with #setup, put the box on the glass and drag the frame's lower edge to it; this device remembers
+if (location.hash === '#setup') {
+  stage.classList.add('setup');
+  const black = document.querySelector('.black');
+  black.onpointerdown = e => black.setPointerCapture(e.pointerId);
+  black.onpointermove = e => {
+    if (!black.hasPointerCapture(e.pointerId)) return;
+    const px = Math.max(150, Math.round(e.clientY - stage.getBoundingClientRect().top));
+    setBox(px);
+    try { localStorage.setItem('box-px', px); } catch {}
+  };
+}
+let timer;
+function show(screen) {
+  stage.dataset.screen = screen;
+  clearTimeout(timer);
+  // Figma: the logo and text screens swap every 5 s until a creature is chosen
+  if (screen === 'logo') timer = setTimeout(show, 5000, 'text');
+  if (screen === 'text') timer = setTimeout(show, 5000, 'logo');
+  for (const v of document.querySelectorAll('video'))
+    v.closest('.s-' + screen) ? v.play().catch(() => {}) : v.pause();
+}
+for (const b of document.querySelectorAll('button')) b.onclick = () => show(b.dataset.to);
+show('logo');
+</script>
+</body>
+</html>
